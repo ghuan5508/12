@@ -1,0 +1,15 @@
+name: ipa
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o GlassGet.zip -d src
+      - run: brew install xcodegen && cd src/ios && xcodegen
+      - run: cd src/ios && xcodebuild -project GlassGet.xcodeproj -scheme GlassGet -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: mkdir Payload && cp -r src/ios/build/Build/Products/Release-iphoneos/GlassGet.app Payload/ && zip -r GlassGet.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassGet-ipa
+          path: GlassGet.ipa
